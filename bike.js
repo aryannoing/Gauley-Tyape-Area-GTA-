@@ -2,7 +2,7 @@
 {
 const T=THREE,{sin,cos,PI,max,min,abs,hypot}=Math,{clamp,rad,damp}=JK.util,V=(x,y,z)=>new T.Vector3(x,y,z);
 const waiting={};window.JK_ASSET=(n,b)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);waiting[n]&&waiting[n](u.buffer);delete waiting[n]};
-JK.asset=n=>new Promise((ok,no)=>{waiting[n]=ok;const s=document.createElement('script');s.src='assets/'+n+'.js';s.onload=()=>s.remove();s.onerror=()=>no(new Error('Could not load '+n));document.head.append(s)});
+JK.asset=n=>new Promise((ok,no)=>{waiting[n]=ok;const s=document.createElement('script');s.src=(window.JK_SRC||(p=>p))('assets/'+n+'.js');s.onload=()=>s.remove();s.onerror=()=>no(new Error('Could not load '+n));document.head.append(s)});
 const cache={};
 JK.bikeModel=async id=>{const s=(await getModel(id,false)).clone(true);s.traverse(o=>{if(!o.isMesh)return;let k=o;while(k.parent&&k.parent!==s)k=k.parent;if(/^glass/.test(k.name))o.material=new T.MeshPhysicalMaterial({color:0x2a3138,roughness:.06,metalness:.1,transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false});o.castShadow=true;o.userData.keep=1});return s};
 async function model(id,hd){const key=id+(hd?'_hd':'_lo');if(cache[key])return cache[key];const buf=await JK.asset('bike_'+key);const keep=window.createImageBitmap;let g;try{window.createImageBitmap=undefined;const L=new JKV.GLTFLoader();L.setMeshoptDecoder(JKV.MeshoptDecoder);g=await L.parseAsync(buf,'')}finally{window.createImageBitmap=keep}if(hd)for(const k in cache)if(k.endsWith('_hd')){const old=await cache[k];delete cache[k];old.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const t of['map','normalMap','roughnessMap','metalnessMap'])o.material[t]&&o.material[t].dispose();o.material.dispose()}})}return g.scene}
