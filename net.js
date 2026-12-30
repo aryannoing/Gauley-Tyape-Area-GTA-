@@ -1,0 +1,25 @@
+// Riding with friends. On claude.ai: everyone with the page open. In the PC folder and Android app: a room code over PeerJS.
+{
+const N=27,okS=s=>Array.isArray(s)&&s.length>=N&&s.length<64&&s.every(v=>typeof v==='number'&&isFinite(v)),clean=n=>String(n||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,14)||'Rider';
+const L='ABCDEFGHJKMNPQRSTUVWXYZ',code=()=>Array.from({length:5},()=>L[Math.random()*L.length|0]).join('');
+class Net{
+  constructor(){this.peers=new Map();this.state='off';this.kind=null;this.code='';this.name='Rider';this.t=0;this.change=()=>{};this.say=()=>{}}
+  set(s){this.state=s;this.change()}
+  got(id,name,s){if(!okS(s))return;let p=this.peers.get(id);if(!p){if(this.peers.size>=11)return;this.peers.set(id,p={id,name:clean(name),s,at:performance.now()});this.say(p.name+' joined');this.change()}const n=clean(name);if(n!==p.name){p.name=n;p.tag=null;this.change()}p.s=s;p.at=performance.now()}
+  drop(id){const p=this.peers.get(id);if(!p)return;this.peers.delete(id);this.say(p.name+' left');this.change()}
+  // claude.ai page
+  async web(){if(!window.claude||!window.claude.use)return false;this.kind='web';this.set('wait');let r=null;try{r=await window.claude.use('room')}catch(e){}if(!r){this.set('none');return true}this.room=r;try{const last=new Map();r.onPeers(ch=>{const seen=new Set();for(const p of(ch&&ch.peers)||[]){if(p.sameTab||p.kind==='agent')continue;const d=p.presence;if(!d||!d.s)continue;seen.add(p.peer);if(last.get(p.peer)!==d){last.set(p.peer,d);this.got(p.peer,d.n,d.s);const q=this.peers.get(p.peer);if(q){q.by=p.by;q.b=d.b&&typeof d.b==='object'?d.b:null}}}for(const id of[...this.peers.keys()])if(!seen.has(id)){last.delete(id);this.drop(id)}},()=>{for(const id of[...this.peers.keys()])this.drop(id);this.set('none')});this.set('on')}catch(e){this.set('none')}return true}
+  // room codes
+  async lib(){if(window.Peer)return;await new Promise((a,b)=>{const s=document.createElement('script');s.src='peerjs.js';s.onload=a;s.onerror=b;document.head.append(s)})}
+  open(id){return new Promise((ok,no)=>{const o=window.JK_PEER||{},p=id?new Peer(id,o):new Peer(o),t=setTimeout(()=>{p.destroy();no(new Error('slow'))},14000);p.on('open',()=>{clearTimeout(t);ok(p)});p.on('error',e=>{clearTimeout(t);if(this.state!=='on')no(e);else if(e.type!=='peer-unavailable')this.set('on')})})}
+  async host(){this.leave();this.kind='code';this.set('wait');try{await this.lib();let p,c;for(let i=0;i<3&&!p;i++){c=code();try{p=await this.open('jktm1-'+c)}catch(e){if(e.type!=='unavailable-id')throw e}}if(!p)throw new Error('busy');this.peer=p;this.code=c;this.links=new Map();p.on('connection',k=>{if(this.links.size>=11){k.close();return}k.on('open',()=>this.links.set(k.peer,k));k.on('data',d=>{if(d&&okS(d.s)){this.got(k.peer,d.n,d.s);for(const[q,o]of this.links)if(q!==k.peer&&o.open)o.send({i:k.peer,n:clean(d.n),s:d.s})}});const bye=()=>{if(!this.links.has(k.peer))return;this.links.delete(k.peer);this.drop(k.peer);for(const o of this.links.values())if(o.open)o.send({i:k.peer,bye:1})};k.on('close',bye);k.on('error',bye)});p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});this.set('on')}catch(e){this.fail(e)}}
+  async join(c){c=String(c).toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==5){this.err='A room code has 5 letters.';this.change();return}this.leave();this.kind='code';this.set('wait');try{await this.lib();const p=this.peer=await this.open();await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('slow')),14000),k=p.connect('jktm1-'+c,{reliable:false,serialization:'json'});p.on('error',e=>{clearTimeout(t);no(e)});k.on('open',()=>{clearTimeout(t);this.links=new Map([['host',k]]);ok()});k.on('data',d=>{if(!d)return;const id=d.i||'host';if(d.bye)this.drop(id);else this.got(id,d.n,d.s)});k.on('close',()=>{if(this.state==='on'){this.leave();this.say('The room was closed')}})});this.code=c;this.set('on')}catch(e){this.fail(e)}}
+  fail(e){this.leave();this.err=e&&e.type==='peer-unavailable'?'No room with that code. Check the letters, and that your friend still has the game open.':'Could not connect. Check the internet and try again. Some mobile networks block this, so Wi-Fi may help.';this.change()}
+  rest(){if(this.room)try{const q=this.room.presence({s:null});q&&q.catch&&q.catch(()=>{})}catch(e){}}
+  leave(){if(this.kind==='web')return;try{this.peer&&this.peer.destroy()}catch(e){}this.peer=null;this.links=null;this.code='';this.err='';for(const id of[...this.peers.keys()])this.peers.delete(id);this.set('off')}
+  send(s,dt){this.t+=dt;if(this.state!=='on'||this.t<(.066))return;this.t=0;s=s.map(v=>Math.round(v*1000)/1000);
+    if(this.room){try{const q=this.room.presence({n:this.name,s,b:this.bests?this.bests():{}});q&&q.catch&&q.catch(()=>{})}catch(e){}}else if(this.links)for(const k of this.links.values())if(k.open&&(!k.dataChannel||k.dataChannel.bufferedAmount<20000))k.send({n:this.name,s})
+    if(this.kind==='code'){const n=performance.now();for(const p of[...this.peers.values()])if(n-p.at>12000)this.drop(p.id)}}
+}
+JK.Net=Net;JK.netSize=N;
+}
