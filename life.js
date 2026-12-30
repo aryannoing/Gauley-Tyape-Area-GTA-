@@ -50,6 +50,7 @@ JK.riderPack=hd=>packs[hd]||(packs[hd]=(async()=>{const buf=await JK.asset(hd?'r
   const g=geo('p','n','i',{uv:A('u',Float32Array,2),skinIndex:A('si',Uint16Array,4),skinWeight:A('sw',Float32Array,4)}),ni=g.index.count;g.addGroup(0,h.limb,0);g.addGroup(h.limb,ni-h.limb,1);const J={};for(const k in h.joints)J[k]=V(...h.joints[k]);
   const pole=b=>{const s=b.endsWith('R')?1:-1,k=s>0?'R':'L',t=b.slice(0,2);if(b==='pel'||b==='nek'||b.length===2&&b[0]==='s')return BACK;if(t==='ua'||t==='fa')return poleA(s,J['sh'+k],J['el'+k],J['wr'+k]);if(t==='th'||t==='sn')return poleL(s,J['hp'+k],J['kn'+k],J['an'+k]);return t==='ft'?V(0,1,0):BACK};
   const bones=h.bones.map(([n,a,b])=>({n,L:J[a].distanceTo(J[b]),inv:frame(new T.Matrix4(),J[a],J[b],pole(n)).invert()})),ix={};bones.forEach((b,i)=>ix[b.n]=i);const[mask,nrm]=await Promise.all([pic(part('mask',Uint8Array),0,hd?8:2),pic(part('nrm',Uint8Array),0,hd?8:2)]);
+  if(!hd&&matchMedia('(pointer:coarse)').matches&&nrm.image&&nrm.image.width>512){const c=document.createElement('canvas');c.width=c.height=512;c.getContext('2d').drawImage(nrm.image,0,0,512,512);nrm.image=c}
   return{g,J,bones,ix,mask,nrm,hand:geo('hp','hn','hi'),helm:geo('ev','en','ei',{aIn:A('ek',Float32Array,1)}),hd}})());
 const deep=c=>{const h={};c.getHSL(h);return new T.Color().setHSL(h.h,min(1,h.s*1.1),h.l*.62)};
 const HP=`float az=atan(abs(vL.x),-vL.z),up=.048-.022*(az/1.2)*(az/1.2),lw=-.036+.030*pow(clamp((az-.55)/.8,0.,1.),1.5),po=min(min(up-vL.y,vL.y-lw),(1.24-az)*.11);if(vL.z>.03)po=-1.;`;
