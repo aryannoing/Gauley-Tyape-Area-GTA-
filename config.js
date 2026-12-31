@@ -5,9 +5,9 @@ JK.cfg={
     maxLean:1.0,        // times each bike's own lean limit (0.8 cautious, 1.1 knee down)
     leanSpeed:1.0,      // how quickly it tips into a bend
     wobble:1.0,         // shimmy when you flick it side to side (0 turns it off)
-    pitch:1.8,          // how much the nose lifts under power and dives under brakes
-    springs:230,        // suspension stiffness
-    damping:17,         // suspension damping (lower is bouncier)
+    pitch:1.25,         // how much the nose lifts under power and dives under brakes
+    springs:185,        // suspension stiffness (lower is softer)
+    damping:10.5,       // suspension damping (lower is bouncier)
     bumps:1.0,          // size of the bumps you feel
     grip:1.0,           // tyre grip
     slip:.3,            // how much the back steps out in Easy and Normal (0 none, 1 lively). Pro always slides more

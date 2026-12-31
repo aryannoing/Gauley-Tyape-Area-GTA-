@@ -1,6 +1,6 @@
 // The little pictures on buttons and menus. All drawn for this game, on a 24 by 24 grid.
 {
-const I={
+const I={spring:'M7 4h10M7 20h10M12 4v2M12 18v2M8 7.500l8 2-8 2.500 8 2.500-8 2.500',
 pause:'M8.500 5.500v13M15.500 5.500v13',more:'M5.500 12h.01M12 12h.01M18.500 12h.01',close:'M6.500 6.500l11 11M17.500 6.500l-11 11',
 phone:'M8 3.500h8a1.500 1.500 0 0 1 1.500 1.500v14a1.500 1.500 0 0 1-1.500 1.500H8A1.500 1.500 0 0 1 6.500 19V5A1.500 1.500 0 0 1 8 3.500zM11 17.800h2',
 view:'M4 8.500a1.500 1.500 0 0 1 1.500-1.500h2L9 5h6l1.500 2h2A1.500 1.500 0 0 1 20 8.500v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 16.500zM12 15.300a3 3 0 1 0 0-6a3 3 0 1 0 0 6',
@@ -33,5 +33,5 @@ JK.setIcon=(id,n,label,word=1)=>{const e=$(id);if(!e||e.dataset.ic===n+label)ret
 for(const[i,n,l,w]of[['bp','pause','Pause',0],['bph','phone','Phone',0],['bv','view','Camera',0],['bh','horn','Horn',0],['bm','more','More',0],['bo','walk','Get off'],['bl','light','Lights'],['bvi','visor','Visor'],['by','say','Say'],['brv','gauge','Rev'],['mic','mic','Mic'],['bs','stand','Stand'],['tk','trick','Trick'],['jp','jump','Jump'],['bf','brake','Brake'],['br','brake','Rear'],['gu','up','Gear',0],['gd','down','Gear',0],['cl','clutch','Clutch']])JK.setIcon(i,n,l,w!==0);
 $('gt').querySelector('span').innerHTML=JK.icon('throttle')+'<span class="lb">Throttle</span>';
 for(const[i,n]of[['lm','map'],['lfc','face'],['lf','friends'],['mfree','flag'],['mgar','bike'],['ll','cup'],['ls','gear'],['lk','pad'],['lc','heart'],['res','play'],['pm','map'],['prc','flag'],['pf','friends'],['skp','skip'],['rst','back'],['pk','pad'],['quit','door']]){const e=$(i);if(e)e.insertAdjacentHTML('afterbegin',JK.icon(n))}
-JK.optIcon={assist:'help',time:'sun',gfx:'star',tilt:'tilt',vol:'horn',rain:'cloud',steer:'wheel',sens:'wheel',folk:'people',cars:'car'};
+JK.optIcon={assist:'help',time:'sun',gfx:'star',tilt:'tilt',vol:'horn',rain:'cloud',steer:'wheel',sens:'wheel',susp:'spring',folk:'people',cars:'car'};
 }
