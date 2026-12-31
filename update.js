@@ -1,10 +1,10 @@
 // Keeping the app up to date. The Android app does the downloading (see Up.java); this shows what is going on.
 {
-JK.VER='2.2';
+JK.VER='2.3';
 const A=window.JKApp,$=i=>document.getElementById(i);
 const row=document.createElement('div');row.id='upd';row.innerHTML='<span></span><button class="act alt" hidden></button>';
 const txt=row.firstChild,btn=row.lastChild,pill=document.createElement('button');pill.id='upill';pill.hidden=true;
-const css=document.createElement('style');css.textContent='#upd{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;max-width:440px;font-size:16px}#upd .act{width:auto;margin:0;padding:0 18px;white-space:nowrap}#upill{position:fixed;left:28px;top:22vh;z-index:5;min-height:44px;padding:0 20px;border-radius:22px;background:var(--gr,#ff9ac0);color:#2a0a1c;font-weight:700;font-size:16px;box-shadow:0 6px 24px rgba(0,0,0,.45)}#upill[hidden]{display:none}@media(max-height:460px){#opts .seg button{font-size:13px;padding:0 2px}}';document.head.append(css);
+const css=document.createElement('style');css.textContent='#upd{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;max-width:440px;font-size:16px}#upd .act{width:auto;margin:0;padding:0 18px;white-space:nowrap}#upill{position:fixed;left:28px;top:22vh;z-index:5;min-height:44px;padding:0 20px;border-radius:22px;background:#f0f0f0;color:#000;font-weight:700;font-size:16px;box-shadow:0 6px 24px rgba(0,0,0,.45)}#upill[hidden]{display:none}@media(max-height:460px){#opts .seg button{font-size:13px;padding:0 2px}}';document.head.append(css);
 $('sets').querySelector('.opts').after(row);document.body.append(pill);
 if(!A)txt.textContent='Version '+JK.VER;
 else{
