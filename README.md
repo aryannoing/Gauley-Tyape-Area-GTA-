@@ -1,6 +1,6 @@
-# Jhapa to Kathmandu
+# Lamo Bato (लामो बाटो)
 
-A superbike ride from Jhapa to Kathmandu, made for our group. The Android app gets its updates from this page by itself.
+A superbike ride along the real road from Dhanusmod in Jhapa to Kathmandu, made for our group. The Android app gets its updates from this page by itself.
 
 Play in any browser, iPhone too: https://aryannoing.github.io/Gauley-Tyape-Area-GTA-/
 

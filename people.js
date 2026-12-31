@@ -113,7 +113,7 @@ class Beast extends Rig{
 /* ---------- the crowd: made as you come near, let go when you pass ---------- */
 const SLOT=40;
 // which spots have a tea stall, and on which side; the scenery asks this too, so nothing grows there
-JK.stallAt=k=>{const S=k*SLOT,R=RT();if(k%5!==2||S<30||S>R.total-20)return 0;const r=rngOf(k*5381+7);if(r()>=R.town(S)*.55+.05)return 0;return(r()<.5?-1:1)*(R.lanes(S)[0]/2+4.6)};
+JK.stallAt=k=>{const S=k*SLOT,R=RT();if(k%5!==2||S<R.first+30||S>R.total-20)return 0;const r=rngOf(k*5381+7);if(r()>=R.town(S)*.55+.05)return 0;return(r()<.5?-1:1)*(R.lanes(S)[0]/2+4.6)};
 JK.Crowd=class{
   constructor(scene,Q,touch,tag){this.scene=scene;this.Q=Q;this.tag=tag;this.max=touch?JK.cfg.phone.people:Object.values(JK.cfg.quality)[Q-1].people;this.far=Q>1&&!touch?230:150;this.slots=new Map();this.all=new Set();this.ready=false;Promise.all([load('people',1),load('animals',0)]).then(([a,b])=>{this.P=a;this.A=b;this.ready=true}).catch(e=>console.error(e))}
   clear(){for(const k of[...this.slots.keys()])this.drop(k)}
@@ -125,7 +125,7 @@ JK.Crowd=class{
   // where on the route, in the ride's coordinates
   at(S,off){const R=RT(),c=R.at(S),i=min(R.n-2,c.i),dx=R.X[i+1]-R.X[i],dz=R.Z[i+1]-R.Z[i],L=hypot(dx,dz)||1;return{x:c.x-dz/L*off-this.O.x,z:c.z+dx/L*off-this.O.z,yaw:atan2(-dx/L,-dz/L)}}
   world(S){for(const w of this.live.values())if(S>=w.g.a&&S<w.g.b)return w;return null}
-  spawn(k){const S=k*SLOT,R=RT(),r=rngOf(k*7919+31),L=[];this.slots.set(k,L);if(S<30||S>R.total-20)return;const w=this.world(S);if(!w){this.slots.delete(k);return}const hw=w.track.hw,tw=R.town(S),hl=R.hill(S),ct=R.city(S),night=this.time==='Night',wet=this.wet,few=(night?.14:this.time==='Evening'?.8:1)*(wet?.5:1);if(R.bridges.some(b=>S>b[0]-12&&S<b[1]+12)&&r()>.25)return;
+  spawn(k){const S=k*SLOT,R=RT(),r=rngOf(k*7919+31),L=[];this.slots.set(k,L);if(S<R.first+30||S>R.total-20)return;const w=this.world(S);if(!w){this.slots.delete(k);return}const hw=w.track.hw,tw=R.town(S),hl=R.hill(S),ct=R.city(S),night=this.time==='Night',wet=this.wet,few=(night?.14:this.time==='Evening'?.8:1)*(wet?.5:1);if(R.bridges.some(b=>S>b[0]-12&&S<b[1]+12)&&r()>.25)return;
     const free=(s,o,m=.9)=>{const p=this.at(s,o);return!w.hit(p.x,p.z,m)&&abs(w.ground(p.x,p.z).y-R.at(s).y)<1.1},put=(n)=>{if(this.all.size<this.max)this.add(n,k);else if(n.rig.dispose)n.rig.dispose()},side=()=>r()<.5?-1:1,mk=(kind,o)=>({rig:this.person(kind,r),kind,S,off:0,yaw:0,v:0,say:LOOK[kind]?this.sayOf(kind,S):'man',r:.38,look:0,react:0,x:0,y:null,z:0,t:r()*9,...o}),an=(kind,o)=>({rig:this.beast(kind,r),beast:kind,S,off:0,yaw:0,v:0,look:0,react:0,x:0,y:null,z:0,t:r()*20,r:kind==='cow'||kind==='buff'?.75:.3,...o});
     const full=()=>this.all.size>=this.max;
     // walking along the edge of the road, alone or together
