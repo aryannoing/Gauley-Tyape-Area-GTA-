@@ -105,10 +105,10 @@ class Rider{
       const q=this.lr||0,pro=e.assist==='PRO',go=abs(L)>abs(q)&&L*q>=0,vq=clamp(e.v/60,0,1),u=pro?4.8:go?(6.4-3.6*vq)*(want.sens||1):11,gain=pro?1:min(1.15,(1-.34*clamp((e.v-14)/50,0,1))*(.6+.4*(want.sens||1)));this.lr=ramp(q,L*min(1,gain),u,u,dt);this.leanIn=damp(this.leanIn,this.lr,pro?13:19,dt)}
     if(cr){cr.t+=dt;e.v=max(0,e.v-14*dt);if(cr.t>1.9){const s=clamp(this.s-4,tr.s0,tr.s1-30),c1=tr.at(this.s),bk=-sin(this.yaw)*c1.dx-cos(this.yaw)*c1.dz<-.2;this.place(s,bk?tr.hw*.45:undefined);if(bk)this.yaw+=PI;if(e.key){this.start(true);if(e.gear>1)e.gear=1}this.on&&this.on('reset')}}
     const v=e.v,fx=-sin(this.yaw),fz=-cos(this.yaw),hl=st.Wheelbase/2,f=gnd(W,this.x+fx*hl,this.z+fz*hl,this.hint),b=gnd(W,this.x-fx*hl,this.z-fz*hl,this.hint);{const m=gnd(W,this.x,this.z,this.hint);if(m.rp>.15&&!f.rp&&!this.air)f.y=m.y+max(0,m.y-b.y)}
-    this.surf=f.surf;let mu={asphalt:1,concrete:.96,dirt:.66}[f.surf]||.52;if(st.Dirt&&mu<.9)mu=Math.min(.9,mu+.2);
-    this.tyre=damp(this.tyre,clamp(38+v*.55+abs(this.lean)*22+e.spin*6,35,105),.12,dt);mu*=clamp(.9+(this.tyre-35)*.004,.9,1.02)*(1-.27*(W.wet||0));
+    this.surf=f.surf;const pro_=e.assist==='PRO',SL=pro_?max(.75,CB.slip):CB.slip;let mu=(pro_?{asphalt:1,concrete:.97,dirt:.72}[f.surf]||.58:{asphalt:1.15,concrete:1.12,dirt:.90}[f.surf]||.80);if(st.Dirt&&mu<1)mu=Math.min(1,mu+.2);
+    this.tyre=damp(this.tyre,clamp(38+v*.55+abs(this.lean)*22+e.spin*6,35,105),.12,dt);mu*=clamp(.9+(this.tyre-35)*.004,.9,1.02)*(1-(pro_?.24:.13)*(W.wet||0));
     this.slope=damp(this.slope,Math.atan2(f.y-b.y,hl*2),this.air?(this.airT>.2?.7:3):16,dt);
-    let maxL=rad(st.MaxLean)*clamp(v/7,.12,1);const gm=mu*st.Grip*G*1.32;if(e.assist!=='PRO')maxL=min(maxL,atan(gm*(e.assist==='EASY'?.9:1)/(G*1.3)));
+    let maxL=rad(st.MaxLean)*clamp(v/7,.12,1);const gm=mu*st.Grip*G*1.32;if(e.assist!=='PRO')maxL=min(maxL,atan(gm*(e.assist==='EASY'?.88:.94)/(G*1.3)));
     const rate=rad(st.LeanRate)*(1-.5*st.Stability*clamp(v/75,0,1))*(1-.35*clamp(v/90,0,1)),tl=this.leanIn*maxL*(inp.dip&&e.stoppie>.06?.12:1);
     {const pro=e.assist==='PRO',up=!pro&&abs(tl)<abs(this.lean)?1.9:pro?1:1.15;this.leanV=damp(this.leanV,clamp((tl-this.lean)*(pro?5.5:up>1.5?9:7),-rate*up,rate*up),pro?13:18,dt)}this.lean+=this.leanV*dt;
     const k=clamp((v-4)/6,0,1);let om=k*G*tan(this.lean)/max(v,5)*1.3+(1-k)*this.leanIn*min(v,4)*.36;if(e.assist!=='PRO'&&!cr&&!this.air){ // let go and it stops turning instead of drifting on; then it settles along the road by itself
@@ -117,16 +117,18 @@ class Rider{
         // above walking pace it resists swinging far away from where the road goes
         const f=clamp((v-6)/4,0,1);if(f>0&&om*ea>0)om*=1-f*.85*clamp((abs(ea)-.10)/.42,0,1);else if(f>0&&om*ea<0&&abs(L)>.06)om*=1+f*.25*clamp((abs(ea)-.12)/.4,0,1)}}
     const ratio=abs(om*v)/gm;if(ratio>1)om/=ratio;
-    const sl=max(0,ratio-1)+(e.lockR?.4:0)+(e.frontLock&&abs(this.lean)>.25&&!(inp.dip&&e.assist!=='PRO')?1.2:0)+(e.spin>3&&abs(this.lean)>.35?(e.spin-3)*.1*(st.Slide||1):0);
-    this.slideT=sl>0&&!this.air&&!inp.burn&&!(this.gt>0)?this.slideT+sl*dt*(e.assist==='PRO'?2.2:1.15):max(0,this.slideT-dt*1.8);if(this.slideT>.75)this.fall(e.frontLock?'Front tucked':'Lost grip');
-    {const tb=!this.air&&!this.crash&&v>8&&abs(this.lean)>.28?clamp((abs(this.lean)-.28)*1.5,0,1)*clamp(inp.brakeR*1.0+inp.brakeF*.35-.2,0,1)*CB.rearSlip:0;this.trail=damp(this.trail||0,tb,tb?5:4,dt);e.rearSlide=max(e.rearSlide||0,this.trail*.5)}
-    this.drift=damp(this.drift,clamp(this.trail*.30+min(e.rearSlide||0,1)*.4+(e.spin>1?min(e.spin,6)*.035:0)+min(this.slideT,.6)*.3,0,.45)*(this.lean>=0?1:-1)*(abs(this.lean)>.08?1:.15),6,dt);
+    const sl=max(0,ratio-1)+(e.lockR?.4:0)+(e.frontLock&&abs(this.lean)>.25&&!(inp.dip&&e.assist!=='PRO')?1.2:0)+(e.spin>3&&abs(this.lean)>.35?(e.spin-3)*.1*(st.Slide||1)*SL:0);
+    this.slideT=sl>0&&!this.air&&!inp.burn&&!(this.gt>0)?min(pro_?9:.3,this.slideT+sl*dt*(pro_?2.2:1.15*SL)):max(0,this.slideT-dt*2.4);if(this.slideT>.75)this.fall(e.frontLock?'Front tucked':'Lost grip');
+    // a drift only when it is meant: lean hard and keep the rear brake down
+    {const m=inp.brakeR>.7&&abs(this.leanIn)>.5&&!this.air&&!cr;this.dl=clamp((this.dl||0)+(m?dt/.55:-dt*3),0,1)}const SD=max(SL,this.dl>=1||this.dm_>.05&&inp.brakeR>.4?1:0);this.dm_=damp(this.dm_||0,this.dl>=1?1:0,5,dt);
+    {const tb=!this.air&&!this.crash&&v>8&&abs(this.lean)>.28?clamp((abs(this.lean)-.28)*1.5,0,1)*clamp(inp.brakeR+(pro_?inp.brakeF*.35:0)-(pro_?.2:SD===1?.2:.45),0,1)*CB.rearSlip*SD:0;this.trail=damp(this.trail||0,tb,tb?5:4,dt);e.rearSlide=max(e.rearSlide||0,this.trail*.5)}
+    this.drift=damp(this.drift,SD*clamp(this.trail*.30+min(e.rearSlide||0,1)*.4+(e.spin>1.5?min(e.spin-1.5,6)*.035:0)+min(this.slideT,.6)*.3,0,.45)*(this.lean>=0?1:-1)*(abs(this.lean)>.08?1:.15),6,dt);
     if(!this.crash)this.yaw-=om*dt;
     this.steer=damp(this.steer,(1-k)*this.leanIn*rad(26)+k*clamp((this.lean-tl)*.1,-.05,.05)-k*this.lean*.03,10,dt);
     // tank slapper: fast, light front wheel, rough steering
     {const jerk=abs(L-(this.pL??L))/max(dt,.001);this.pL=L;const f=clamp((v-46)/40,0,1)*(e.assist==='EASY'?0:e.assist==='NORMAL'?.55:1),lt=clamp(inp.throttle+.4*(e.wheelie>0?1:0)-inp.brakeF*.6,0,1.2);this.wob=clamp((this.wob||0)+f*lt*min(jerk,8)*.05*dt*10+(this.wob>.22?f*abs(L)*.9*dt:0)-(.32+.75*(1-inp.throttle)+(abs(L)<.05?.25:0))*dt,0,1.15);if(this.landed){this.wob=max(this.wob,min(1,f*1.5*abs(this.lean)*3));this.landed=0}this.wobT=(this.wobT||0)+dt*46;if(this.wob>1.1&&!this.crash)this.fall('Tank slapper')}
     e.launch=!!this.launch&&v<3;if(v>12)this.launch=false;
-    const env={mu:this.air?.02:mu*st.Grip,slope:this.air?0:this.slope,latUse:min(ratio,.97),mode:e.assist==='PRO'?JK.modes[this.mode]:{...JK.modes[this.mode],ABS:max(2,JK.modes[this.mode].ABS),TC:max(2,JK.modes[this.mode].TC)},roll:{asphalt:0,concrete:0,dirt:.035}[f.surf]??.07};
+    const env={mu:this.air?.02:mu*st.Grip,slope:this.air?0:this.slope,latUse:min(ratio,.97),mode:e.assist==='PRO'?JK.modes[this.mode]:{...JK.modes[this.mode],ABS:max(2,JK.modes[this.mode].ABS),TC:max(6,JK.modes[this.mode].TC)},roll:{asphalt:0,concrete:0,dirt:.035}[f.surf]??.07};
     for(let i=0;i<8;i++)e.step(inp,env,dt/8);
     for(const n of e.events){if(n==='land'){this.forkV+=.5;this.landed=1}this.on&&this.on(n)}e.events.length=0;
     if(e.wheelie>rad(72))this.fall('Looped it');if(e.stoppie>rad(62))this.fall('Over the bars');

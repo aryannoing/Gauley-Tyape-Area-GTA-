@@ -10,6 +10,7 @@ JK.cfg={
     damping:17,         // suspension damping (lower is bouncier)
     bumps:1.0,          // size of the bumps you feel
     grip:1.0,           // tyre grip
+    slip:.3,            // how much the back steps out in Easy and Normal (0 none, 1 lively). Pro always slides more
     brakes:1.0,         // brake force
     rearSlip:1.0,       // how far the back steps out when you brake while leaning
     wheelie:1.0         // height of the assisted wheelie

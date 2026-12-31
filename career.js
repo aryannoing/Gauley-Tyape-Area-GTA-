@@ -144,6 +144,7 @@ async function use(s){if(!s)return;const H=s.H,snd=G.snd;switch(s.act){case'ligh
 const L2=JK.life2={work:()=>work,
  get on(){return on},get cam(){return cam},get visor(){return visor},get bare(){return bare},get home(){return homes},get D(){return D},get job(){return job},get online(){return online},get offer(){return offer},
  init(g){G=g},save(){if(on&&D){if(!homes||!homes.inn)D.S=round(G.S());save()}},has(){return !!load()},
+ peek:()=>load(),
  async start(fresh){D=fresh?NEW():load()||NEW();on=true;online=D.rides>0;job=offer=stop=null;bare=false;visT=0;nextT=6;document.body.classList.add('career');homes=homes||new JK.Homes(G.scene);const l=JK.lots.find(q=>q.id===D.home)||JK.lots[0],away=D.S>JK.route.first&&D.met&&D.jh;D.jh=1;await G.career.enter(D.bike,away?D.S:l.S,away?null:l);G.suit(SUITS[D.suit]);if(!D.met){D.met=1;setTimeout(()=>{toast('Welcome home','Walk out and get on Buwa\'s old 125');setTimeout(()=>toast('Your phone',(G.touch?'The Phone button':'Tab')+' opens it. Go online in Sawari to get rides'),4200)},900)}else if(!away)toast('Day '+D.day,'Good morning');save()},
  spawn(l){ // stand inside the house
   const c=ctx();let H=homes.live.get(l.id);if(!H)H=homes.build(l,c);if(!H)return null;const[x,y,z,a]=H.b.start,p=homes.toW(H,x,z);const g=H.b.gar,q=homes.toW(H,H.b.entry.x+.4,-H.b.d-4.6);return{x:p.x,y:H.y+y,z:p.z,yaw:H.yaw+a,bike:q,byaw:H.yaw+PI*.5}},
@@ -158,7 +159,7 @@ const L2=JK.life2={work:()=>work,
   $('visr').style.transform=`translateY(${-visor*118}%)`;$('visr').hidden=!(G.view()===0&&!G.foot&&!bare&&!cam);
   if(!on)return;marker();if((hudT-=dt)>0)return;hudT=.12;$('cash').textContent=rs(D.money);$('fol').textContent=floor(D.fol).toLocaleString('en-US')+' followers';
   const o=$('offer');o.hidden=!offer||phone||!!cam;if(offer&&!o.hidden){const t=offer.name+'|'+Math.ceil(offer.t);if(o.dataset.t!==t){o.dataset.t=t;o.querySelector('b').textContent=offer.name+' wants a ride';o.querySelector('span').textContent=km(abs(offer.b-offer.a))+' trip, '+km(abs(offer.a-G.S()))+' away';o.querySelector('i').textContent=rs(offer.fare);o.querySelector('u').style.width=offer.t/14*100+'%'}}
-  const j=$('jobp');j.hidden=!job||!!cam;if(job){const to=job.st<2?job.a:job.b,d=(to-G.S())*fwd();$('jn').textContent=job.st<2?'Pick up '+job.name:job.name+' to '+RT().name(job.b).en;$('jd').textContent=(d>=0?'▲ ':'▼ turn around, ')+km(abs(d));$('jf').textContent=rs(job.fare);const m=$('jm');m.hidden=job.st<2;m.firstChild.style.width=job.mood+'%';m.firstChild.style.background=job.mood>70?'#62d660':job.mood>40?'#ffd23a':'#ff5a4c'}},
+  const j=$('jobp');j.hidden=!job||!!cam;if(job){const to=job.st<2?job.a:job.b,d=(to-G.S())*fwd();$('jn').textContent=job.st<2?'Pick up '+job.name:job.name+' to '+RT().name(job.b).en;$('jd').textContent=(d>=0?'▲ ':'▼ behind, ')+km(abs(d));$('jf').textContent=rs(job.fare);const m=$('jm');m.hidden=job.st<2;m.firstChild.style.width=job.mood+'%';m.firstChild.style.background=job.mood>70?'#62d660':job.mood>40?'#ffd23a':'#ff5a4c'}},
  get bay(){return work},leave,tip(){if(!homes||work)return'';const b=homes.best;return b?(G.touch?'Tap Use: ':'E: ')+b.label:''},use(){if(!work&&homes&&homes.best)use(homes.best)},
  key(c){ // returns true when the key was used
   if(work){if(c==='Escape'||c==='KeyE'||c==='Enter')leave();return true}if(c==='KeyE'&&G.foot&&!on){L2.use();return true}
