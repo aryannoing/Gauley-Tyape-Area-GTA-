@@ -33,5 +33,5 @@ JK.setIcon=(id,n,label,word=1)=>{const e=$(id);if(!e||e.dataset.ic===n+label)ret
 for(const[i,n,l,w]of[['bp','pause','Pause',0],['bph','phone','Phone',0],['bv','view','Camera',0],['bh','horn','Horn',0],['bm','more','More',0],['bo','walk','Get off'],['bl','light','Lights'],['bvi','visor','Visor'],['by','say','Say'],['brv','gauge','Rev'],['mic','mic','Mic'],['bs','stand','Stand'],['tk','trick','Trick'],['jp','jump','Jump'],['bf','brake','Brake'],['br','brake','Rear'],['gu','up','Gear',0],['gd','down','Gear',0],['cl','clutch','Clutch']])JK.setIcon(i,n,l,w!==0);
 $('gt').querySelector('span').innerHTML=JK.icon('throttle')+'<span class="lb">Throttle</span>';
 for(const[i,n]of[['lm','map'],['lfc','face'],['lf','friends'],['mfree','flag'],['mgar','bike'],['ll','cup'],['ls','gear'],['lk','pad'],['lc','heart'],['res','play'],['pm','map'],['prc','flag'],['pf','friends'],['skp','skip'],['rst','back'],['pk','pad'],['quit','door']]){const e=$(i);if(e)e.insertAdjacentHTML('afterbegin',JK.icon(n))}
-JK.optIcon={assist:'help',time:'sun',gfx:'star',tilt:'tilt',vol:'horn',rain:'cloud',steer:'wheel',sens:'wheel',susp:'spring',folk:'people',cars:'car'};
+JK.optIcon={assist:'help',time:'sun',gfx:'star',tilt:'tilt',vol:'horn',rain:'cloud',steer:'wheel',sens:'wheel',susp:'spring',wear:'visor',folk:'people',cars:'car'};
 }
