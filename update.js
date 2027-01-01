@@ -1,6 +1,6 @@
 // Keeping the app up to date. The Android app does the downloading (see Up.java); this shows what is going on.
 {
-JK.VER='2.7';
+JK.VER='2.8';
 const A=window.JKApp,$=i=>document.getElementById(i);
 const row=document.createElement('div');row.id='upd';row.innerHTML='<span></span><button class="act alt" hidden></button>';
 const txt=row.firstChild,btn=row.lastChild,pill=document.createElement('button');pill.id='upill';pill.hidden=true;

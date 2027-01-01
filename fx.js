@@ -101,7 +101,7 @@ class Mirror{constructor(R){this.R=R;this.cam=new T.PerspectiveCamera();this.rt=
     const R=this.R,a=R.shadowMap.autoUpdate,on=hide.map(o=>o&&o.visible);hide.forEach(o=>o&&(o.visible=false));R.shadowMap.autoUpdate=false;const t=R.getRenderTarget(),kr=U.uRoad.value,ks=U.uSea.value;U.uRoad.value=U.uSea.value=0;U.uRef.value=this.blank||(this.blank=new T.DataTexture(new Uint8Array(4),1,1));this.blank.needsUpdate=this.blank.version===0;R.setRenderTarget(this.rt);R.clear();R.render(scene,c);R.setRenderTarget(t);U.uRef.value=this.rt.texture;U.uRoad.value=kr;U.uSea.value=ks;R.shadowMap.autoUpdate=a;hide.forEach((o,i)=>o&&(o.visible=on[i]));return true}}
 JK.Mirror=Mirror;
 /* ---------- exhaust glow and flame: follows revs, load and pops ---------- */
-const EX={Ninja400:[[.226,.516,.795]],Classic350:[[.148,.165,1.05]],R1:[[.213,.576,.728]],ZX10R:[[.165,.49,.688],[.165,.405,.69]],S1000RR:[[-.241,.455,.70]],PanigaleV4:[[.125,.228,.35],[-.125,.228,.35]],Hayabusa:[[.238,.455,1.085],[-.238,.455,1.085]],H2R:[[.205,.403,.505]],...JK.bikes2.ex};JK.exAt=id=>EX[id];
+const EX={Ninja400:[[.226,.516,.795]],Classic350:[[.148,.165,1.05]],R1:[[.213,.576,.728]],ZX10R:[[.165,.49,.688],[.165,.405,.69]],S1000RR:[[.214,.602,.80]],PanigaleV4:[[.125,.228,.35],[-.125,.228,.35]],Hayabusa:[[.246,.562,1.095],[-.246,.562,1.095]],H2R:[[.205,.403,.505]],...JK.bikes2.ex};JK.exAt=id=>EX[id];
 // where the holes are right now: the bike's own, or those of a fitted pipe
 JK.pipesAt=id=>{const L=EX[id]||[],o=[];for(const t of L)if(!o.some(q=>q[0]*t[0]>0))o.push(t);return o.map(([x,y,z])=>{const s=Math.sign(x)||1;return[x+s*.012,y+.004,z+.030]})};
 JK.exNow=(id,m)=>!m||!m.ex?EX[id]||[]:m.ex===3?JK.pipesAt(id).flatMap(([x,y,z])=>[[x,y+.051,z+.008],[x,y-.051,z-.008]]):JK.pipesAt(id);
