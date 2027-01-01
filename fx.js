@@ -133,6 +133,7 @@ class Bits{constructor(n,v,f){this.n=n;this.i=0;this.live=0;this.p=Array.from({l
   add(){const q=this.p[this.i];this.i=(this.i+1)%this.n;q.t=0;return q}
   put(j,q,x,y,z,vx,vy,vz,s,k3){const a=this.P.array,b=this.V.array,c=this.K.array;a[j*4]=x;a[j*4+1]=y;a[j*4+2]=z;a[j*4+3]=q.t/q.L;b[j*4]=vx;b[j*4+1]=vy;b[j*4+2]=vz;b[j*4+3]=s;c[j*3]=q.a;c[j*3+1]=q.b;c[j*3+2]=k3}
   done(j){this.g.instanceCount=j;this.m.visible=j>0;this.P.needsUpdate=this.V.needsUpdate=this.K.needsUpdate=true}}
+JK.sparkBits=n=>new Bits(n,SPK_V,SPK_F);
 const v3=new T.Vector3(),v4=new T.Vector3(),rn=(a,b)=>a+Math.random()*(b-a);
 class Glow{
   // put the rings and flames on the holes; called again when a new pipe is fitted
