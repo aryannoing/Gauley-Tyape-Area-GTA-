@@ -35,9 +35,16 @@ const secAt=(x,z)=>{for(const s of JK.sections){const G=s.grid,u=(x-s.ox-G.x0)/G
 const rawH=(x,z,S)=>{const la=D.la0-z/D.kz,lo=D.lo0+x/D.kx,w=st(275000,279000,S);let a=w>0?Hh(la,lo):null,b=w<1?Hf(la,lo):null;if(a==null&&b==null)a=Hh(la,lo)??Hf(la,lo);let h=a==null&&b==null?null:a==null?b:b==null?a:a*w+b*(1-w);const s=secAt(x,z);if(s)h=h==null?s.h:h+(s.h-h)*s.w;return h};
 const BK=new Map(),STEP=20,bk=(i,j)=>(i+4000)*10000+j+4000;{const m=floor(R.n/STEP);R.res=new Float32Array(m+1).fill(NaN);for(let k=0;k<=m;k++){const i=min(R.n-1,k*STEP),q=bk(floor(R.X[i]/240),floor(R.Z[i]/240));(BK.get(q)||BK.set(q,[]).get(q)).push(k)}}
 const res=k=>{let v=R.res[k];if(v!==v){const i=min(R.n-1,k*STEP),h=rawH(R.X[i],R.Z[i],R.S[i]);v=R.res[k]=h==null?0:R.Y[i]-h}return v};
-const o={h:0,d:0,S:0};
+/* ---------- rivers: where the water is, how wide, how high ---------- */
+const RB=new Map();R.rivers=(JK.riverData||[]).map(([name,w,f,b],k)=>{const d=raw(b,Int16Array),n=d.length/3+1,P=new Float32Array(n*3);let a=f.slice();P.set(a.map(v=>v/2));for(let i=1;i<n;i++){for(let j=0;j<3;j++){a[j]+=d[i*3-3+j];P[i*3+j]=a[j]/2}}for(let i=0;i<n-1;i++){const q=bk(floor(P[i*3]/240),floor(P[i*3+2]/240));(RB.get(q)||RB.set(q,[]).get(q)).push(k,i)}return{name,w,P,n}});
+// nearest river within about 240 m: d from its middle, half its width here, water level
+R.river=(x,z)=>{const a=floor(x/240),b=floor(z/240);let bd=1e18,r=null;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const l=RB.get(bk(a+i,b+j));if(l)for(let m=0;m<l.length;m+=2){const P=R.rivers[l[m]].P,q=l[m+1]*3,dx=P[q+3]-P[q],dz=P[q+5]-P[q+2],t=clamp(((x-P[q])*dx+(z-P[q+2])*dz)/(dx*dx+dz*dz||1),0,1),d=(P[q]+dx*t-x)**2+(P[q+2]+dz*t-z)**2;if(d<bd){bd=d;r=[l[m],l[m+1],t]}}}
+  if(!r)return null;const V=R.rivers[r[0]],q=r[1]*3;return{d:sqrt(bd),y:V.P[q+1]+(V.P[q+4]-V.P[q+1])*r[2],w:R.rw(V,r[1]+r[2]),V,i:r[1]}};
+R.rw=(V,i)=>V.w*.5*(.78+.44*(JK.fbm?JK.fbm(i/9+V.w,2.2,2)*1.33:.5))*min(1,(i+2)/12,(V.n+1-i)/12);
+const carve=(x,z,h,S)=>{o.rv=null;if(S<279000||S>406500)return h;const v=R.river(x,z);if(!v)return h;const e=v.d-v.w;if(e>70)return h;o.rv=v;if(e<0)return v.y-.5-1.3*clamp(-e/6,0,1);const t=clamp(e/60,0,1),s=t*t*(3-2*t),bar=v.y+.25+e*.05;return max(bar,bar+(h-bar)*s)};
+const o={h:0,d:0,S:0,rv:null};
 // height of the land, distance to the nearest piece of road, and how far along that piece is
 R.land=(x,z)=>{const a=floor(x/240),b=floor(z/240);let bd=1e18,bk_=-1,w=0,r=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const l=BK.get(bk(a+i,b+j));if(l)for(const k of l){const q=min(R.n-1,k*STEP),d=(R.X[q]-x)**2+(R.Z[q]-z)**2;if(d<bd){bd=d;bk_=k}if(d<62500){const e=1/((d+500)*(d+500));w+=e;r+=e*res(k)}}}
   if(bk_<0)for(let s=2;s<8&&bk_<0;s++)for(let i=-s;i<=s;i++)for(let j=-s;j<=s;j++){if(max(abs(i),abs(j))!==s)continue;const l=BK.get(bk(a+i,b+j));if(l)for(const k of l){const q=min(R.n-1,k*STEP),d=(R.X[q]-x)**2+(R.Z[q]-z)**2;if(d<bd){bd=d;bk_=k}}}
-  o.d=sqrt(bd);o.S=bk_<0?R.first:R.S[min(R.n-1,bk_*STEP)];const h=rawH(x,z,o.S);if(h==null){o.h=bk_<0?0:R.Y[min(R.n-1,bk_*STEP)];return o}o.h=h+(w>0?r/w*(1-st(70,245,o.d)):0);return o};
+  o.d=sqrt(bd);o.S=bk_<0?R.first:R.S[min(R.n-1,bk_*STEP)];const h=rawH(x,z,o.S);if(h==null){o.h=bk_<0?0:R.Y[min(R.n-1,bk_*STEP)];return o}o.h=carve(x,z,h+(w>0?r/w*(1-st(70,245,o.d)):0),o.S);return o};
 }
