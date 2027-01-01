@@ -95,6 +95,10 @@ class Rider{
   start(quick){const e=this.e;e.key=true;e.kill=false;if(quick){e.running=true;e.cranking=0;e.rpm=this.st.Idle*1.3;e.temp=max(e.temp,70)}else if(!e.running)e.cranking=.75}
   fall(why){if(this.crash)return;this.hop=this.hopQ=0;this.flip=0;this.spin=0;this.whip=0;this.crash={t:0,side:this.lean>=0?1:-1,v:this.e.v,why};const e=this.e;e.spin=e.wheelie=e.stoppie=0;this.on&&this.on('crash',why)}
   // want: raw controls {throttle,brakeF,brakeR,clutch,lean,tuck}
+  // everything solid: the world, and the walls, pads and furniture of shops and homes
+  solid(W,x,z,r){return W.hit(x,z,r)||(JK.life2&&JK.life2.hit&&JK.life2.hit(x,z,r,this.y)?'Hit a wall':null)}
+  // the wheels at both ends are solid too: d=-1 front, 1 back. Anything already inside something may still move out
+  ends(W,nx,nz,d){const sx=sin(this.yaw)*d,sz=cos(this.yaw)*d;for(const f of this.e.v>7?[0]:[0,.84,.58]){const r=f?.2:.35,h=this.solid(W,nx+sx*f,nz+sz*f,r);if(h&&!this.solid(W,this.x+sx*f,this.z+sz*f,r))return h}return null}
   update(want,dt){
     const e=this.e,st=this.st,W=this.world,tr=W.track,inp=this.inp,cr=this.crash;let L=clamp(want.lean||0,-1,1)*(this.trkA>.3&&!this.air?.6:1),thr=want.throttle||0,bF=want.brakeF||0;
     if(e.assist==='EASY'&&!cr&&e.v>3){ // helps you round the bend and slows you before tight ones
@@ -108,7 +112,7 @@ class Rider{
     this.kc=ramp(this.kc,want.clutch||0,10,e.gear>0&&e.v<5?1.5:5,dt);inp.clutch=this.kc;inp.tuck=want.tuck&&!want.stand?1:0;this.stand=damp(this.stand||0,want.stand&&!cr?1:0,7,dt);inp.stand=this.stand;
     {const st_=this.stand>.5&&!cr&&!this.air,burn=st_&&(want.brakeF||0)>.3&&(want.throttle||0)>.35&&e.v<1.6&&e.running;if(burn){inp.throttle=max(inp.throttle,want.throttle);if(!inp.burn&&e.gear<1)e.gear=1}inp.burn=burn;inp.pop=st_&&!burn&&inp.throttle>.3&&inp.brakeF<.1&&e.v>2.2&&e.v<62&&abs(this.lean)<.45;inp.dip=st_&&!burn&&inp.brakeF>.3&&inp.throttle<.12&&(e.v>7||e.stoppie>.05&&e.v>1.3);if(burn)this.yaw-=this.leanIn*2.3*dt;if(inp.dip&&e.stoppie>.2&&e.v<11)this.yaw-=this.leanIn*3*dt}
     // push the bike back with your feet: stop, then hold the front brake again
-    {const b=(want.brakeF||0)>.4;if(b&&!this.pb&&abs(e.v)<.15&&!cr&&(want.throttle||0)<.05&&this.stand<.4)this.paddle=1;if(!b||cr)this.paddle=0;this.pb=b;if(this.paddle){e.v=0;const u=.95*dt,nx=this.x+sin(this.yaw)*u,nz=this.z+cos(this.yaw)*u;if(!W.hit(nx,nz,.35)){this.x=nx;this.z=nz}this.yaw+=this.leanIn*.55*dt}}{ // the same speed both ways; gentler at high speed so a tap is a small move; quick to let go
+    {const b=(want.brakeF||0)>.4;if(b&&!this.pb&&abs(e.v)<.15&&!cr&&(want.throttle||0)<.05&&this.stand<.4)this.paddle=1;if(!b||cr)this.paddle=0;this.pb=b;if(this.paddle){e.v=0;const u=.95*dt,nx=this.x+sin(this.yaw)*u,nz=this.z+cos(this.yaw)*u;if(!W.hit(nx,nz,.35)&&!this.ends(W,nx,nz,1)){this.x=nx;this.z=nz}this.yaw+=this.leanIn*.55*dt}}{ // the same speed both ways; gentler at high speed so a tap is a small move; quick to let go
       const q=this.lr||0,pro=e.assist==='PRO',go=abs(L)>abs(q)&&L*q>=0,vq=clamp(e.v/60,0,1),u=pro?4.8:go?(6.4-3.6*vq)*(want.sens||1):11,gain=pro?1:min(1.15,(1-.34*clamp((e.v-14)/50,0,1))*(.6+.4*(want.sens||1)));this.lr=ramp(q,L*min(1,gain),u,u,dt);this.leanIn=damp(this.leanIn,this.lr,pro?13:19,dt)}
     if(cr){cr.t+=dt;e.v=max(0,e.v-14*dt);if(cr.t>1.9){const s=clamp(this.s-4,tr.s0,tr.s1-30),c1=tr.at(this.s),bk=-sin(this.yaw)*c1.dx-cos(this.yaw)*c1.dz<-.2;this.place(s,bk?tr.hw*.45:undefined);if(bk)this.yaw+=PI;if(e.key){this.start(true);if(e.gear>1)e.gear=1}this.on&&this.on('reset')}}
     const v=e.v,fx=-sin(this.yaw),fz=-cos(this.yaw),hl=st.Wheelbase/2,f=gnd(W,this.x+fx*hl,this.z+fz*hl,this.hint),b=gnd(W,this.x-fx*hl,this.z-fz*hl,this.hint);{const m=gnd(W,this.x,this.z,this.hint);if(m.rp>.15&&!f.rp&&!this.air)f.y=m.y+max(0,m.y-b.y)}
@@ -153,7 +157,7 @@ class Rider{
     // a hillside too steep to climb stops the bike; it is not a ramp
     if(abs(q.off)>tr.hw+.6&&e.v>.3){const dx=nx-this.x,dz=nz-this.z,d=hypot(dx,dz)||1,o=gnd(W,this.x,this.z,this.hint),a=gnd(W,this.x+dx/d*1.3,this.z+dz/d*1.3,q.i),gr=a.rp||o.rp?0:(a.y-max(o.y,this.air?this.y:-1e9))/1.3;
       if(gr>(this.crash?.5:.8)){if(!this.crash&&e.v>7)this.fall('Hit the hillside');e.v=this.crash?e.v*.2:0;nx=this.x;nz=this.z}else if(gr>.4&&!this.air)e.v=max(0,e.v-(gr-.4)*55*dt)}
-    const h=W.hit(nx,nz,.35);if(h){if(e.v>7)this.fall(h);else{e.v=0}nx=this.x;nz=this.z}
+    let h=W.hit(nx,nz,.35);if(!h&&!cr)h=this.ends(W,nx,nz,-1);if(h){if(e.v>7)this.fall(h);else{e.v=0}nx=this.x;nz=this.z}
     this.x=nx;this.z=nz;this.s=q.s;this.off=q.off;this.hint=q.i;
     const g1=gnd(W,nx,nz,q.i),gy=this.gy0=g1.y,svy=e.v*sin(this.slope),free=this.vy-G*1.1*dt,err=gy-this.y,ny=svy+clamp(err*16,-1.5,16),was=this.air;
     // hop: a quick tap on Stand squashes the springs, letting go fires them. Just before the end of a ramp it adds to the jump

@@ -85,7 +85,7 @@ const wearNow=()=>JK.life2.on?-1:JK.WEAR.indexOf(set.wear);let suitC=null;async 
 let ruT=0;function rumble(k,big){if(tt-ruT<.09&&!big)return;ruT=tt;if(touch&&navigator.vibrate)try{navigator.vibrate(Math.round(8+30*k))}catch(e){}else if(navigator.getGamepads)try{for(const g of navigator.getGamepads())if(g&&g.connected&&g.vibrationActuator)g.vibrationActuator.playEffect('dual-rumble',{duration:60+110*k,strongMagnitude:Math.min(1,k),weakMagnitude:Math.min(1,k*.6)}).catch(()=>{})}catch(e){}}
 // a crash: the bike and the rider come apart and tumble on their own until they stop; then a short blink and you are back on
 const blk=document.createElement('div');blk.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .22s;z-index:2';document.body.append(blk);
-const wreckHit=(x,z,r,y)=>world.hit(x,z,r)||(y<1.5&&cars&&mode==='ride'&&cars.hit(x,z,r*.6)?'v':null);
+const wreckHit=(x,z,r,y)=>world.hit(x,z,r)||(JK.life2.hit(x,z,r,rider.y+y)?'wall':null)||(y<1.5&&cars&&mode==='ride'&&cars.hit(x,z,r*.6)?'v':null);
 function wreckOn(q){let g0=null;return(n,k,p,b)=>{const near=Math.hypot(p.x-cam.position.x,p.z-cam.position.z),vol=clamp(1.15-near/45,0,1),me=!q;
   if(n==='hit'){snd.susp(k>.22?'crunch':'clank',vol*(.35+.65*k));if(me){rumble(k,true);wk.sk=Math.min(1,(wk.sk||0)+k*.8)}for(let i=0;i<2+k*4;i++)puff(p.x+(Math.random()-.5)*.8,p.y+.1,p.z+(Math.random()-.5)*.8,b?0xb9b6b0:0x8f7a55)}
   else if(n==='body'){snd.susp('body',vol*(.3+.6*k));if(me){rumble(k*.8,true);wk.sk=Math.min(1,(wk.sk||0)+k*.4)}if(!b)for(let i=0;i<1+k*3;i++)puff(p.x+(Math.random()-.5)*.5,p.y,p.z+(Math.random()-.5)*.5,0x9a8560)}
