@@ -29,15 +29,6 @@ JK.biome=async C=>{
   const kit=(x,y,z,yaw)=>{const c=cos(yaw),s=sin(yaw);return(a,h,b,w,H,d,k,G=paint,us=0,ry=0)=>G.box(mat4(x+a*c+b*s,y+h,z-a*s+b*c,yaw+ry),w,H,d,k,us)};
   const bar=(G,a,b,t,k)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L=hypot(...d)||1,m=new T.Matrix4().compose(new T.Vector3(...a),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(d[0]/L,d[1]/L,d[2]/L)),new T.Vector3(1,1,1));G.box(m,t,L,t,k)};
   const slope=(G,p,u,v,k,uv)=>G.quad(p,[p[0]+u[0],p[1]+u[1],p[2]+u[2]],[p[0]+u[0]+v[0],p[1]+u[1]+v[1],p[2]+u[2]+v[2]],[p[0]+v[0],p[1]+v[1],p[2]+v[2]],uv,k);
-  /* a wooden or bamboo shed with a tin or straw roof, open towards the road: tea, snacks, fruit */
-  const shed=(s,sd,straw)=>{const o=sd*(hw+5.0),p=at(s,o);if(!free(p.x,p.z,2.6,2.2)||tr.bridge(s,5))return;const y=max(height(p.x,p.z),p.y-1.1),b=kit(p.x,y,p.z,p.yaw),w=3.6+R(),d=2.6,ps=straw?[.50,.38,.20]:[.36,.26,.17];
-    b(0,-.5,0,d+.3,.62,w+.3,[.52,.44,.34]);for(const a of[-1,1])for(const e of[-1,0,1])b(a*d/2,.1,e*w/2*.96,.09,a*sd>0?2.15:2.5,.09,ps);
-    b(sd*d/2*.96,.1,0,.05,2.1,w*.96,straw?[.58,.46,.27]:[.40,.31,.22]);b(-sd*(d/2-.35),.1,-.25,.55,.86,w*.62,[.45,.30,.17]);b(-sd*(d/2-.35),.96,-.25,.66,.05,w*.66,[.62,.60,.55]);
-    for(let i=0;i<5;i++)b(-sd*(d/2-.35),1.0,-.25+(i-2)*.36,.18,.12+R()*.16,.2,[[.75,.45,.08],[.70,.10,.08],[.15,.35,.12],[.8,.72,.55],[.1,.25,.55]][floor(R()*5)]);b(-sd*(d/2+.75),.1,.2,.32,.42,w*.7,[.48,.34,.2]);
-    // roof: low at the back, high towards the road
-    const c=cos(p.yaw),q=sin(p.yaw),L=(a,h,e)=>[p.x+a*c+e*q,y+h,p.z-a*q+e*c],hi=-sd*(d/2+.75),lo=sd*(d/2+.35),W=w/2+.35,k=straw?[.66,.54,.30]:[[.62,.63,.64],[.50,.18,.12],[.22,.36,.46]][floor(R()*3)],G=straw?paint:tin;
-    const P=[L(hi,2.75,-W),L(hi,2.75,W),L(lo,2.15,W),L(lo,2.15,-W)];G.quad(P[0],P[1],P[2],P[3],[0,0,w/1.2,1],k);G.quad(P[3],P[2],P[1],P[0],[0,0,w/1.2,1],k.map(v=>v*.6));if(straw)for(const e of[-W,W])bar(paint,L(hi,2.72,e),L(lo,2.12,e),.14,k.map(v=>v*.8));
-    addSolid({x:p.x,z:p.z,w:d,d:w,yaw:p.yaw,t:'Hit a stall'});placed.push([p.x,p.z,2.9])};
   /* bus stop: a roof, a bench, a blue board */
   const busStop=(s,sd,city)=>{const o=sd*(hw+(city?3.0:3.9)),p=at(s,o);if(!free(p.x,p.z,1.2,city?.9:1.6)||tr.bridge(s,6))return false;const y=city?p.y+.02:max(height(p.x,p.z),p.y-.4),b=kit(p.x,y,p.z,p.yaw),W=5;
     b(0,-.6,0,1.7,.72,W+.4,[.62,.61,.58]);for(const e of[-1,1]){b(sd*.55,.1,e*W*.46,.1,2.5,.1,[.16,.28,.46]);b(-sd*.55,.1,e*W*.46,.1,2.6,.1,[.16,.28,.46])}b(sd*.6,.55,0,.05,1.5,W*.9,[.62,.72,.78]);b(sd*.30,.5,0,.42,.07,W*.8,[.62,.64,.66]);b(0,2.62,0,1.95,.13,W+.7,[.10,.30,.55]);b(-sd*.99,2.58,0,.05,.36,W+.5,[.92,.92,.90]);
@@ -82,7 +73,7 @@ JK.biome=async C=>{
   }
   /* ================= the plains ================= */
   if(kind==='terai'){
-    for(let s=tr.lo+30;s<tr.hi-20;s+=low?260:150){await brk();const S=s+base;if(R()<.30+.55*min(1,RT.town(S)*1.3))shed(s+R()*60,R()<.5?-1:1,R()<.45)}
+// stalls: see chiya.js
     // straw stacks and small ponds among the fields
     const SG=share('stack',()=>{const P=[[0,3.1],[.25,2.7],[.95,1.9],[1.45,1.1],[1.55,.55],[1.35,0]].map(a=>new T.Vector2(...a));return{g:new T.LatheGeometry(P.reverse(),10),m:new T.MeshLambertMaterial({color:C.col(196,166,96)})}}),L=[];
     for(let i=0,n=(low?5:16);i<n;i++){const c=tr.at(tr.lo+R()*(tr.hi-tr.lo)),o=(R()<.5?-1:1)*(hw+14+R()**1.4*(low?60:150)),x=c.x+c.rx*o,z=c.z+c.rz*o;if(C.areaAt(x,z)!=='farmland'&&R()<.8||!free(x,z,2.4,6))continue;L.push([x,height(x,z)-.1,z,.8+R()*.7]);placed.push([x,z,2])}

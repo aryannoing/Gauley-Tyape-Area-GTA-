@@ -113,7 +113,7 @@ class Beast extends Rig{
 /* ---------- the crowd: made as you come near, let go when you pass ---------- */
 const SLOT=40;
 // which spots have a tea stall, and on which side; the scenery asks this too, so nothing grows there
-JK.stallAt=k=>{const S=k*SLOT,R=RT();if(k%5!==2||S<R.first+30||S>R.total-20)return 0;const r=rngOf(k*5381+7);if(r()>=R.town(S)*.55+.05)return 0;return(r()<.5?-1:1)*(R.lanes(S)[0]/2+4.6)};
+// JK.stallAt: see chiya.js
 JK.Crowd=class{
   constructor(scene,Q,touch,tag){this.scene=scene;this.Q=Q;this.tag=tag;this.max=touch?JK.cfg.phone.people:Object.values(JK.cfg.quality)[Q-1].people;this.far=Q>1&&!touch?230:150;this.slots=new Map();this.all=new Set();this.ready=false;Promise.all([load('people',1),load('animals',0)]).then(([a,b])=>{this.P=a;this.A=b;this.ready=true}).catch(e=>console.error(e))}
   clear(){for(const k of[...this.slots.keys()])this.drop(k)}
@@ -135,7 +135,7 @@ JK.Crowd=class{
     // standing and talking in a ring
     if(r()<tw*.26*few){const sd=side(),o=sd*(hw+1.7),n=2+floor(r()*2);if(free(S,o))for(let i=0;i<n&&!full();i++){const a=i/n*PI*2+r()*.4;put(mk(someone(r,S),{act:'talk',S:S+cos(a)*.62,off:o+sin(a)*.62,fc:[S,o]}))}}
     // tea stall
-    const so=JK.stallAt(k);if(so&&(!night||r()<.35)){const o=so,sd=sign(o);if(free(S,o,2)&&free(S+1.5,sd*(hw+2.4),1)){const st=stall(k),q=this.at(S,o),yw=q.yaw+(sd>0?PI/2:-PI/2),gy=w.ground(q.x,q.z).y;const base={g:st};put({rig:base,act:'thing',S,off:o,x:q.x,z:q.z,y:gy,yaw:yw,r:0,t:0,still:1});const loc=(x,z)=>{const c=cos(yw),s=sin(yw);return{x:q.x+x*c+z*s,z:q.z-x*s+z*c}};const kp=mk(hl>.5?pick(r,['gunyu','kurta','daura']):pick(r,['sari','modern','lungi']),{act:'shop',...loc(0,-.12),fix:1,yaw:yw,say:'shop',S,off:o,gy});put(kp);for(const b of st.bench)if(r()<.62&&!full()){const L=loc(b[0],b[1]);put(mk(pick(r,hl>.5?['daura','modern','daura','gunyu']:['lungi','modern','daura','lungi']),{act:'sit',...L,fix:1,yaw:yw+PI*(r()<.0?0:1)+(r()-.5)*.5,S,off:o,gy,tea:r()<.75}))}}}
+    const so=JK.stallAt(k);if(so){const o=so,sd=sign(o);if(abs(w.ground(this.at(S,o).x,this.at(S,o).z).y-R.at(S).y)<1.3){const st=Object.assign(new T.Group(),{bench:[[-1.15,-2.02,0],[-.5,-2.02,0]]}),q=this.at(S,o),yw=q.yaw+(sd>0?PI/2:-PI/2),gy=w.ground(q.x,q.z).y;const base={g:st};put({rig:base,act:'thing',S,off:o,x:q.x,z:q.z,y:gy,yaw:yw,r:0,t:0,still:1});const loc=(x,z)=>{const c=cos(yw),s=sin(yw);return{x:q.x+x*c+z*s,z:q.z-x*s+z*c}};const kp=mk(hl>.5?pick(r,['gunyu','kurta','daura']):pick(r,['sari','modern','lungi']),{act:'shop',...loc(-.35,.10),fix:1,yaw:yw,say:'shop',S,off:o,gy});put(kp);for(const b of st.bench)if(r()<.62&&!full()){const L=loc(b[0],b[1]);put(mk(pick(r,hl>.5?['daura','modern','daura','gunyu']:['lungi','modern','daura','lungi']),{act:'sit',...L,fix:1,yaw:yw+PI*(r()<.0?0:1)+(r()-.5)*.5,S,off:o,gy,tea:r()<.75}))}}}
     // herding along the verge
     if(r()<(ct>.4?.004:.05)*few&&tw<.8){const sd=side(),d=side(),kd=r()<.55?'goat':r()<.6?'cow':'buff',n=kd==='goat'?3+floor(r()*4):1+floor(r()*2);if(!full())put(mk(hl>.5?pick(r,['daura','gunyu','boy']):pick(r,['lungi','boy','lungi']),{act:'walk',herd:1,stick:1,dir:d,off:sd*(hw+.9),S:S-d*(kd==='goat'?2.4:3),v0:.8,say:'herd'}));for(let i=0;i<n&&!full();i++)put(an(kd,{act:'herd',dir:d,off:sd*(hw+.4+r()*1.5),S:S+d*(i*(kd==='goat'?.8:2.4)),v0:.8}))}
     // cows do as they like, sometimes on the road itself
