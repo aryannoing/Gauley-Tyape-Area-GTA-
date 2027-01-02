@@ -15,7 +15,7 @@ const BUF={
  hen:c=>make(c,.85,(t,i,S)=>{const n=[0,.17,.33,.52],k=n.reduce((a,b)=>t>=b?t-b:a,t),L=t>.52?.26:.085,f=(t>.52?760+380*sin(PI*min(1,k/.26)):900-2200*k);S.p=(S.p||0)+f/RATE;return k<L?sin(2*PI*S.p)*sin(PI*k/L)*(1+.6*sin(4*PI*S.p)):0}),
  bell:c=>make(c,.8,t=>{const k=t%.19;return t<.57?(sin(2*PI*2350*k)+.6*sin(2*PI*3900*k)+.3*sin(2*PI*5600*k))*exp(-k*17):(sin(2*PI*2350*k))*exp(-(t-.38)*17)*.5}),clink:c=>make(c,.4,t=>(sin(2*PI*3100*t)+.7*sin(2*PI*4720*t)+.4*sin(2*PI*6900*t))*exp(-t*18)+.2*(random()*2-1)*exp(-t*90)),
  boil:c=>make(c,1.8,(t,i,S)=>{if(random()<.0016)S.k=1;S.k=(S.k||0)*.996;S.p=(S.p||0)+(240+500*S.k)/RATE;S.y=(S.y||0)+((random()*2-1)-(S.y||0))*.08;return sin(2*PI*S.p)*S.k*.5+S.y*.7})};
-const ENG={bus:['diesel',.62,1.25,1],truck:['truck',.60,1.3,1.15],micro:['diesel',.95,1.7,.8],jeep:['diesel',1.05,1.75,.8],car:['petrol',.75,1.9,.62],scoot:['scoot',.62,2.0,.75],rick:['electric',.35,1.35,.38],tractor:['tractor',.8,1.35,1.25]};
+const ENG={bus:['diesel',.62,1.25,1],truck:['truck',.60,1.3,1.15],micro:['diesel',.95,1.7,.8],jeep:['diesel',1.05,1.75,.8],car:['petrol',.75,1.9,.62],auto:['scoot',.55,1.55,.85],rick:['electric',.35,1.35,.38],tractor:['tractor',.8,1.35,1.25]};
 JK.Sfx=class{
   constructor(snd){this.snd=snd;this.b={};this.v=[];this.t=0;this.shots=0}
   buf(k){return this.b[k]||(this.b[k]=BUF[k](this.snd.ctx))}

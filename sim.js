@@ -96,7 +96,7 @@ class Rider{
   fall(why){if(this.crash)return;this.hop=this.hopQ=0;this.flip=0;this.spin=0;this.whip=0;this.crash={t:0,side:this.lean>=0?1:-1,v:this.e.v,why};const e=this.e;e.spin=e.wheelie=e.stoppie=0;this.on&&this.on('crash',why)}
   // want: raw controls {throttle,brakeF,brakeR,clutch,lean,tuck}
   // everything solid: the world, and the walls, pads and furniture of shops and homes
-  solid(W,x,z,r){return W.hit(x,z,r)||(JK.life2&&JK.life2.hit&&JK.life2.hit(x,z,r,this.y)?'Hit a wall':null)}
+  solid(W,x,z,r){return W.hit(x,z,r)||(JK.hw&&JK.hw.hit(x,z,r))||(JK.life2&&JK.life2.hit&&JK.life2.hit(x,z,r,this.y)?'Hit a wall':null)}
   // the wheels at both ends are solid too: d=-1 front, 1 back. Anything already inside something may still move out
   ends(W,nx,nz,d){const sx=sin(this.yaw)*d,sz=cos(this.yaw)*d;for(const f of this.e.v>7?[0]:[0,.84,.58]){const r=f?.2:.35,h=this.solid(W,nx+sx*f,nz+sz*f,r);if(h&&!this.solid(W,this.x+sx*f,this.z+sz*f,r))return h}return null}
   update(want,dt){
@@ -117,7 +117,7 @@ class Rider{
     if(cr){cr.t+=dt;e.v=max(0,e.v-14*dt);if(cr.t>1.9){const s=clamp(this.s-4,tr.s0,tr.s1-30),c1=tr.at(this.s),bk=-sin(this.yaw)*c1.dx-cos(this.yaw)*c1.dz<-.2;this.place(s,bk?tr.hw*.45:undefined);if(bk)this.yaw+=PI;if(e.key){this.start(true);if(e.gear>1)e.gear=1}this.on&&this.on('reset')}}
     const v=e.v,fx=-sin(this.yaw),fz=-cos(this.yaw),hl=st.Wheelbase/2,f=gnd(W,this.x+fx*hl,this.z+fz*hl,this.hint),b=gnd(W,this.x-fx*hl,this.z-fz*hl,this.hint);{const m=gnd(W,this.x,this.z,this.hint);if(m.rp>.15&&!f.rp&&!this.air)f.y=m.y+max(0,m.y-b.y)}
     this.surf=f.surf;const pro_=e.assist==='PRO',SL=pro_?max(.75,CB.slip):CB.slip;let mu=(pro_?{asphalt:1,concrete:.97,dirt:.72}[f.surf]||.58:{asphalt:1.15,concrete:1.12,dirt:.90}[f.surf]||.80);if(st.Dirt&&mu<1)mu=Math.min(1,mu+.2);
-    this.tyre=damp(this.tyre,clamp(38+v*.55+abs(this.lean)*22+e.spin*6,35,105),.12,dt);mu*=clamp(.9+(this.tyre-35)*.004,.9,1.02)*(1-(pro_?.24:.13)*(W.wet||0));
+    this.tyre=damp(this.tyre,clamp(38+v*.55+abs(this.lean)*22+e.spin*6,35,105),.12,dt);mu*=clamp(.9+(this.tyre-35)*.004,.9,1.02)*(1-(pro_?.30:.19)*(W.wet||0));{const o=abs(this.off),w=W.wet||0;/* wet paint: the lines in the middle and at the edges */this.onPaint=w>.2&&(f.surf==='asphalt'||f.surf==='concrete')&&(o<.10||abs(o-(tr.hw-.28))<.12);if(this.onPaint)mu*=1-(pro_?.30:.16)*w}
     this.slope=damp(this.slope,Math.atan2(f.y-b.y,hl*2),this.air?(this.airT>.2?.7:3):16,dt);
     let maxL=rad(st.MaxLean)*clamp(v/7,.12,1);const gm=mu*st.Grip*G*1.32;if(e.assist!=='PRO')maxL=min(maxL,atan(gm*(e.assist==='EASY'?.88:.94)/(G*1.3)));
     const rate=rad(st.LeanRate)*(1-.5*st.Stability*clamp(v/75,0,1))*(1-.35*clamp(v/90,0,1)),tl=this.leanIn*maxL*(inp.dip&&e.stoppie>.06?.12:1);
@@ -157,7 +157,7 @@ class Rider{
     // a hillside too steep to climb stops the bike; it is not a ramp
     if(abs(q.off)>tr.hw+.6&&e.v>.3){const dx=nx-this.x,dz=nz-this.z,d=hypot(dx,dz)||1,o=gnd(W,this.x,this.z,this.hint),a=gnd(W,this.x+dx/d*1.3,this.z+dz/d*1.3,q.i),gr=a.rp||o.rp?0:(a.y-max(o.y,this.air?this.y:-1e9))/1.3;
       if(gr>(this.crash?.5:.8)){if(!this.crash&&e.v>7)this.fall('Hit the hillside');e.v=this.crash?e.v*.2:0;nx=this.x;nz=this.z}else if(gr>.4&&!this.air)e.v=max(0,e.v-(gr-.4)*55*dt)}
-    let h=W.hit(nx,nz,.35);if(!h&&!cr)h=this.ends(W,nx,nz,-1);if(h){if(e.v>7)this.fall(h);else{e.v=0}nx=this.x;nz=this.z}
+    let h=W.hit(nx,nz,.35)||JK.hw&&JK.hw.hit(nx,nz,.3);if(!h&&!cr)h=this.ends(W,nx,nz,-1);if(h){if(e.v>7)this.fall(h);else{e.v=0}nx=this.x;nz=this.z}
     this.x=nx;this.z=nz;this.s=q.s;this.off=q.off;this.hint=q.i;
     const g1=gnd(W,nx,nz,q.i),gy=this.gy0=g1.y,svy=e.v*sin(this.slope),free=this.vy-G*1.1*dt,err=gy-this.y,ny=svy+clamp(err*16,-1.5,16),was=this.air;
     // hop: a quick tap on Stand squashes the springs, letting go fires them. Just before the end of a ramp it adds to the jump
